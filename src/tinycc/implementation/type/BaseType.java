@@ -26,7 +26,7 @@ public class BaseType extends Type {
         else if (kind == Kind.VOID) {
             return "Type_void";
         } else {
-            throw new AssertionError();
+            throw new IllegalArgumentException("not a valid kind");
         }
     }
 }

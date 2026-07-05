@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import tinycc.diagnostic.Locatable;
+import tinycc.implementation.ExternalDeclaration;
 import tinycc.implementation.expression.BinaryExp;
 import tinycc.implementation.expression.CallExp;
 import tinycc.implementation.expression.ConditionalExp;
