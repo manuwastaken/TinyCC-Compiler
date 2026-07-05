@@ -36,8 +36,9 @@ public class Compiler {
 	 * @see ASTFactory
 	 */
 	public ASTFactory getASTFactory() {
-		throw new UnsupportedOperationException("TODO: implement this");
+		return new tinycc.parser.ASTFactoryImpl();
 	}
+	
 
 	/**
 	 * Parses a single translation unit which is given by an instance of the Lexer
