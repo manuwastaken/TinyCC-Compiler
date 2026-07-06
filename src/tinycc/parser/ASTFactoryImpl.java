@@ -68,7 +68,7 @@ public class ASTFactoryImpl implements ASTFactory {
 
     @Override
     public Statement createReturnStatement(final Locatable loc, final Expression expression) {
-        return new ReturnStatement(expression);
+        return new ReturnStatement(expression, loc);
     }
 
     @Override
@@ -102,24 +102,24 @@ public class ASTFactoryImpl implements ASTFactory {
 
     @Override
     public Expression createBinaryExpression(final Token operator, final Expression left, final Expression right) {
-        return new BinaryExp(operator.getText(), left, right);
+        return new BinaryExp(operator.getText(), left, right, operator);
     }
 
     @Override
     public Expression createCallExpression(final Token token, final Expression callee,
             final List<Expression> arguments) {
-        return new CallExp(callee, arguments == null ? new ArrayList<Expression>() : arguments);
+        return new CallExp(callee, arguments == null ? new ArrayList<Expression>() : arguments, token);
     }
 
     @Override
     public Expression createConditionalExpression(final Token token, final Expression condition,
             final Expression consequence, final Expression alternative) {
-        return new ConditionalExp(condition, consequence, alternative);
+        return new ConditionalExp(condition, consequence, alternative, token);
     }
 
     @Override
     public Expression createUnaryExpression(final Token operator, final boolean postfix, final Expression operand) {
-        return new UnaryExp(operator.getText(), operand);
+        return new UnaryExp(operator.getText(), operand, operator);
     }
 
     @Override

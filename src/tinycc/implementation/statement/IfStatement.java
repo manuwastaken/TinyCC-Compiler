@@ -1,11 +1,14 @@
 package tinycc.implementation.statement;
 
+import tinycc.diagnostic.Diagnostic;
+import tinycc.implementation.Scope;
 import tinycc.implementation.expression.Expression;
+import tinycc.implementation.type.Type;
 
 public class IfStatement extends Statement {
     private final Expression condition;
     private final Statement thenStatement;
-    private final Statement elseStatement; // Can be null
+    private final Statement elseStatement;
 
     public IfStatement(Expression condition, Statement thenStatement, Statement elseStatement) {
         if (condition == null || thenStatement == null) {
@@ -16,17 +19,9 @@ public class IfStatement extends Statement {
         this.elseStatement = elseStatement;
     }
 
-    public Expression getCondition() {
-        return this.condition;
-    }
-
-    public Statement getThenStatement() {
-        return this.thenStatement;
-    }
-
-    public Statement getElseStatement() {
-        return this.elseStatement;
-    }
+    public Expression getCondition() { return condition; }
+    public Statement getThenStatement() { return thenStatement; }
+    public Statement getElseStatement() { return elseStatement; }
 
     @Override
     public String toString() {
@@ -34,5 +29,17 @@ public class IfStatement extends Statement {
             return "If[" + condition.toString() + "," + thenStatement.toString() + "]";
         }
         return "If[" + condition.toString() + "," + thenStatement.toString() + "," + elseStatement.toString() + "]";
+    }
+
+    @Override
+    public void checkSemantics(Scope scope, Type currentFunction, Diagnostic diag) {
+        Type condType = condition.checkSemantics(scope, diag);
+        if (!condType.isScalar()) {
+            diag.printError(condition.getLocation(), "Condition must have scalar type");
+        }
+        thenStatement.checkSemantics(scope, currentFunction, diag);
+        if (elseStatement != null) {
+            elseStatement.checkSemantics(scope, currentFunction, diag);
+        }
     }
 }

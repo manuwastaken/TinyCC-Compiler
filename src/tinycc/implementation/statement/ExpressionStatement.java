@@ -1,6 +1,9 @@
 package tinycc.implementation.statement;
 
+import tinycc.diagnostic.Diagnostic;
+import tinycc.implementation.Scope;
 import tinycc.implementation.expression.Expression;
+import tinycc.implementation.type.Type;
 
 public class ExpressionStatement extends Statement {
     private final Expression expression;
@@ -12,12 +15,15 @@ public class ExpressionStatement extends Statement {
         this.expression = expression;
     }
 
-    public Expression getExpression() {
-        return this.expression;
-    }
+    public Expression getExpression() { return expression; }
 
     @Override
     public String toString() {
         return expression.toString();
+    }
+
+    @Override
+    public void checkSemantics(Scope scope, Type currentFunction, Diagnostic diag) {
+        expression.checkSemantics(scope, diag);
     }
 }
