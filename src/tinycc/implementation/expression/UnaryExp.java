@@ -1,7 +1,13 @@
 package tinycc.implementation.expression;
 
+import tinycc.asmgen.AsmGen;
+import tinycc.asmgen.GPRegister;
+import tinycc.asmgen.ImmediateInstruction;
+import tinycc.asmgen.MemoryInstruction;
+import tinycc.asmgen.RegisterInstruction;
 import tinycc.diagnostic.Diagnostic;
 import tinycc.diagnostic.Locatable;
+import tinycc.implementation.CodeGenContext;
 import tinycc.implementation.Scope;
 import tinycc.implementation.type.BaseType;
 import tinycc.implementation.type.PointerType;
@@ -114,5 +120,62 @@ public class UnaryExp extends Expression {
     @Override
     public boolean isLValue() {
         return operator.equals("*");
+    }
+
+    @Override
+    public void generateCode(CodeGenContext ctx, GPRegister target) {
+        AsmGen asm = ctx.getAsmGen();
+        switch (operator) {
+            case "*":
+                exprOperand.generateCode(ctx, target);
+                Type pointedType = getType();
+                if (pointedType.equals(new BaseType(BaseType.Kind.CHAR))) {
+                    asm.emitInstruction(MemoryInstruction.LBU, target, null, 0, target);
+                } else {
+                    asm.emitInstruction(MemoryInstruction.LW, target, null, 0, target);
+                }
+                break;
+
+            case "&":
+                if (exprOperand instanceof PrimaryExp) {
+                    PrimaryExp var = (PrimaryExp) exprOperand;
+                    String name = var.getText();
+                    if (ctx.hasLocal(name)) {
+                        int offset = ctx.getLocalOffset(name);
+                        asm.emitInstruction(ImmediateInstruction.ADDI, target, GPRegister.S0, offset);
+                    } else {
+                        asm.emitInstruction(MemoryInstruction.LA, target, ctx.getGlobalLabel(name), GPRegister.ZERO);
+                    }
+                } else if (exprOperand instanceof UnaryExp && ((UnaryExp) exprOperand).getOperator().equals("*")) {
+                    ((UnaryExp) exprOperand).getExprOperand().generateCode(ctx, target);
+                } else {
+                    throw new UnsupportedOperationException("Cannot take address of this expression");
+                }
+                break;
+
+            case "-":
+                exprOperand.generateCode(ctx, target);
+                asm.emitInstruction(RegisterInstruction.SUB, target, GPRegister.ZERO, target);
+                break;
+
+            case "!":
+                exprOperand.generateCode(ctx, target);
+                asm.emitInstruction(ImmediateInstruction.SLTIU, target, target, 1);
+                break;
+
+            case "sizeof":
+                int size;
+                if (exprOperand != null) {
+                    Type t = exprOperand.getType();
+                    size = (t != null) ? t.getSize() : 4;
+                } else {
+                    size = typeOperand.getSize();
+                }
+                asm.emitInstruction(ImmediateInstruction.ADDI, target, GPRegister.ZERO, size);
+                break;
+
+            default:
+                throw new UnsupportedOperationException("Unknown unary operator: " + operator);
+        }
     }
 }

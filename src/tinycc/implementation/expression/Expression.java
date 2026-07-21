@@ -1,10 +1,12 @@
 package tinycc.implementation.expression;
 
+import tinycc.asmgen.GPRegister;
 import tinycc.diagnostic.Diagnostic;
 import tinycc.diagnostic.Locatable;
 import tinycc.implementation.Scope;
 import tinycc.implementation.type.BaseType;
 import tinycc.implementation.type.Type;
+import tinycc.implementation.CodeGenContext;
 
 /**
  * The main expression class (see project description)
@@ -59,5 +61,7 @@ public abstract class Expression {
     public boolean isNullPointerConstant() {
         return false;
     }
+
+    public abstract void generateCode(CodeGenContext ctx, GPRegister target);
 
 }

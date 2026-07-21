@@ -1,7 +1,13 @@
 package tinycc.implementation.expression;
 
+import tinycc.asmgen.AsmGen;
+import tinycc.asmgen.BranchInstruction;
+import tinycc.asmgen.GPRegister;
+import tinycc.asmgen.JumpInstruction;
+import tinycc.asmgen.TextLabel;
 import tinycc.diagnostic.Diagnostic;
 import tinycc.diagnostic.Locatable;
+import tinycc.implementation.CodeGenContext;
 import tinycc.implementation.Scope;
 import tinycc.implementation.type.Type;
 
@@ -40,5 +46,23 @@ public class ConditionalExp extends Expression {
     @Override
     public boolean isLValue() {
         return false;
+    }
+
+    @Override
+    public void generateCode(CodeGenContext ctx, GPRegister target) {
+        AsmGen asm = ctx.getAsmGen();
+        TextLabel elseLabel = asm.makeUniqueTextLabel("cond_else");
+        TextLabel endLabel = asm.makeUniqueTextLabel("cond_end");
+
+        condition.generateCode(ctx, target);
+        asm.emitInstruction(BranchInstruction.BEQ, target, GPRegister.ZERO, elseLabel);
+
+        consequence.generateCode(ctx, target);
+        asm.emitInstruction(JumpInstruction.J, endLabel);
+
+        asm.emitLabel(elseLabel);
+        alternative.generateCode(ctx, target);
+
+        asm.emitLabel(endLabel);
     }
 }

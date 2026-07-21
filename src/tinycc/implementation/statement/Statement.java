@@ -1,6 +1,7 @@
 package tinycc.implementation.statement;
 
 import tinycc.diagnostic.Diagnostic;
+import tinycc.implementation.CodeGenContext;
 import tinycc.implementation.Scope;
 import tinycc.implementation.type.Type;
 
@@ -22,4 +23,6 @@ public abstract class Statement {
 	public abstract String toString();
 
 	public abstract void checkSemantics(Scope scope, Type currentFunction, Diagnostic diag);
+
+	public abstract void generateCode(CodeGenContext ctx);
 }

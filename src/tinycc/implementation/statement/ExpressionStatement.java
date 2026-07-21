@@ -1,6 +1,8 @@
 package tinycc.implementation.statement;
 
+import tinycc.asmgen.GPRegister;
 import tinycc.diagnostic.Diagnostic;
+import tinycc.implementation.CodeGenContext;
 import tinycc.implementation.Scope;
 import tinycc.implementation.expression.Expression;
 import tinycc.implementation.type.Type;
@@ -26,4 +28,12 @@ public class ExpressionStatement extends Statement {
     public void checkSemantics(Scope scope, Type currentFunction, Diagnostic diag) {
         expression.checkSemantics(scope, diag);
     }
+
+    @Override
+    public void generateCode(CodeGenContext ctx) {
+        GPRegister temp = ctx.allocTemp();
+        expression.generateCode(ctx, temp);
+        ctx.freeTemp();
+    }
+
 }

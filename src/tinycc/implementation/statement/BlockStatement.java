@@ -3,6 +3,7 @@ package tinycc.implementation.statement;
 import java.util.List;
 
 import tinycc.diagnostic.Diagnostic;
+import tinycc.implementation.CodeGenContext;
 import tinycc.implementation.Scope;
 import tinycc.implementation.type.Type;
 
@@ -37,6 +38,13 @@ public class BlockStatement extends Statement {
         Scope blockScope = new Scope(scope);
         for (Statement stmt : statements) {
             stmt.checkSemantics(blockScope, currentFunction, diag);
+        }
+    }
+
+    @Override
+    public void generateCode(CodeGenContext ctx) {
+        for (Statement stmt : statements) {
+            stmt.generateCode(ctx);
         }
     }
 }

@@ -1,7 +1,15 @@
 package tinycc.implementation.statement;
 
+import tinycc.asmgen.AsmGen;
+import tinycc.asmgen.GPRegister;
+import tinycc.asmgen.ImmediateInstruction;
+import tinycc.asmgen.JumpRegisterInstruction;
+import tinycc.asmgen.MemoryInstruction;
+import tinycc.asmgen.RegisterInstruction;
 import tinycc.diagnostic.Diagnostic;
 import tinycc.diagnostic.Locatable;
+import tinycc.implementation.CodeGenContext;
+import tinycc.implementation.Compiler;
 import tinycc.implementation.Scope;
 import tinycc.implementation.expression.Expression;
 import tinycc.implementation.type.FunctionType;
@@ -16,8 +24,13 @@ public class ReturnStatement extends Statement {
         this.location = location;
     }
 
-    public Expression getExpression() { return expression; }
-    public Locatable getLocation() { return location; }
+    public Expression getExpression() {
+        return expression;
+    }
+
+    public Locatable getLocation() {
+        return location;
+    }
 
     @Override
     public String toString() {
@@ -60,5 +73,25 @@ public class ReturnStatement extends Statement {
                 diag.printError(location, "Incompatible return type");
             }
         }
+    }
+
+    @Override
+    public void generateCode(CodeGenContext ctx) {
+        AsmGen asm = ctx.getAsmGen();
+        if (expression != null) {
+            GPRegister resultReg = ctx.allocTemp();
+            expression.generateCode(ctx, resultReg);
+            if (resultReg != GPRegister.A0) {
+                asm.emitInstruction(RegisterInstruction.ADD, GPRegister.A0, resultReg, GPRegister.ZERO);
+            }
+            ctx.freeTemp();
+        }
+
+        // Correct RISC-V Epilogue sequence:
+        // Restore RA and old S0 from S0 frame offset, restore SP, then return
+        asm.emitInstruction(MemoryInstruction.LW, GPRegister.RA, null, -4, GPRegister.S0);
+        asm.emitInstruction(MemoryInstruction.LW, GPRegister.S0, null, -8, GPRegister.S0);
+        asm.emitInstruction(ImmediateInstruction.ADDI, GPRegister.SP, GPRegister.S0, 0);
+        asm.emitInstruction(JumpRegisterInstruction.JR, GPRegister.RA);
     }
 }

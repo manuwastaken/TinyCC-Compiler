@@ -4,10 +4,19 @@ import java.util.List;
 
 import tinycc.diagnostic.Diagnostic;
 import tinycc.diagnostic.Locatable;
+import tinycc.implementation.CodeGenContext;
 import tinycc.implementation.Scope;
 import tinycc.implementation.type.BaseType;
 import tinycc.implementation.type.FunctionType;
 import tinycc.implementation.type.Type;
+import tinycc.asmgen.AsmGen;
+import tinycc.asmgen.GPRegister;
+import tinycc.asmgen.MemoryInstruction;
+import tinycc.asmgen.RegisterInstruction;
+import tinycc.asmgen.ImmediateInstruction;
+import tinycc.asmgen.JumpInstruction;
+import tinycc.asmgen.JumpRegisterInstruction;
+import tinycc.asmgen.TextLabel;
 
 public class CallExp extends Expression {
     private final Expression callee;
@@ -86,5 +95,33 @@ public class CallExp extends Expression {
     @Override
     public boolean isLValue() {
         return false;
+    }
+
+    @Override
+    public void generateCode(CodeGenContext ctx, GPRegister target) {
+        AsmGen asm = ctx.getAsmGen();
+
+        // Evaluate arguments into a0-a7
+        for (int i = 0; i < arguments.size() && i < 8; i++) {
+            GPRegister argReg = GPRegister.values()[GPRegister.A0.ordinal() + i];
+            arguments.get(i).generateCode(ctx, argReg);
+        }
+
+        // Emit call
+        if (callee instanceof PrimaryExp) {
+            String funcName = ((PrimaryExp) callee).getText();
+            TextLabel funcLabel = ctx.getFunctionLabel(funcName);
+            if (funcLabel == null) {
+                throw new IllegalStateException("Function label not found: " + funcName);
+            }
+            asm.emitInstruction(JumpInstruction.JAL, funcLabel);
+        } else {
+            throw new UnsupportedOperationException("Indirect function calls not supported");
+        }
+
+        // Move result from A0 to target
+        if (target != GPRegister.A0) {
+            asm.emitInstruction(RegisterInstruction.ADD, target, GPRegister.A0, GPRegister.ZERO);
+        }
     }
 }

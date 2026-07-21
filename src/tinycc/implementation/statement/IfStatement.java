@@ -1,6 +1,12 @@
 package tinycc.implementation.statement;
 
+import tinycc.asmgen.AsmGen;
+import tinycc.asmgen.BranchInstruction;
+import tinycc.asmgen.GPRegister;
+import tinycc.asmgen.JumpInstruction;
+import tinycc.asmgen.TextLabel;
 import tinycc.diagnostic.Diagnostic;
+import tinycc.implementation.CodeGenContext;
 import tinycc.implementation.Scope;
 import tinycc.implementation.expression.Expression;
 import tinycc.implementation.type.Type;
@@ -40,6 +46,39 @@ public class IfStatement extends Statement {
         thenStatement.checkSemantics(scope, currentFunction, diag);
         if (elseStatement != null) {
             elseStatement.checkSemantics(scope, currentFunction, diag);
+        }
+    }
+
+    @Override
+    public void generateCode(CodeGenContext ctx) {
+        AsmGen asm = ctx.getAsmGen();
+        GPRegister condReg = ctx.allocTemp();
+
+        condition.generateCode(ctx, condReg);
+
+        if (elseStatement != null) {
+            TextLabel elseLabel = asm.makeUniqueTextLabel("if_else");
+            TextLabel endLabel = asm.makeUniqueTextLabel("if_end");
+
+            asm.emitInstruction(BranchInstruction.BEQ, condReg, GPRegister.ZERO, elseLabel);
+            ctx.freeTemp(); // Immediately free register after testing condition
+
+            thenStatement.generateCode(ctx);
+            asm.emitInstruction(JumpInstruction.J, endLabel);
+
+            asm.emitLabel(elseLabel);
+            elseStatement.generateCode(ctx);
+
+            asm.emitLabel(endLabel);
+        } else {
+            TextLabel endLabel = asm.makeUniqueTextLabel("if_end");
+
+            asm.emitInstruction(BranchInstruction.BEQ, condReg, GPRegister.ZERO, endLabel);
+            ctx.freeTemp(); // Immediately free register after testing condition
+
+            thenStatement.generateCode(ctx);
+
+            asm.emitLabel(endLabel);
         }
     }
 }

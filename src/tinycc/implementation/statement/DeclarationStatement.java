@@ -1,6 +1,10 @@
 package tinycc.implementation.statement;
 
+import tinycc.asmgen.AsmGen;
+import tinycc.asmgen.GPRegister;
+import tinycc.asmgen.MemoryInstruction;
 import tinycc.diagnostic.Diagnostic;
+import tinycc.implementation.CodeGenContext;
 import tinycc.implementation.DeclarationInfo;
 import tinycc.implementation.Scope;
 import tinycc.implementation.expression.Expression;
@@ -62,6 +66,23 @@ public class DeclarationStatement extends Statement {
 
         if (!scope.declare(name, new DeclarationInfo(name, type, nameToken, false, false, false))) {
             diag.printError(nameToken, "Redeclaration of '" + name + "' in same scope");
+        }
+    }
+
+    @Override
+    public void generateCode(CodeGenContext ctx) {
+        if (initializer != null) {
+            AsmGen asm = ctx.getAsmGen();
+            GPRegister initReg = ctx.allocTemp();
+            initializer.generateCode(ctx, initReg);
+
+            int offset = ctx.getLocalOffset(name);
+            if (type.equals(new tinycc.implementation.type.BaseType(tinycc.implementation.type.BaseType.Kind.CHAR))) {
+                asm.emitInstruction(MemoryInstruction.SB, initReg, null, offset, GPRegister.S0);
+            } else {
+                asm.emitInstruction(MemoryInstruction.SW, initReg, null, offset, GPRegister.S0);
+            }
+            ctx.freeTemp();
         }
     }
 }
