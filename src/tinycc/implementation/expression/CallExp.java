@@ -31,8 +31,13 @@ public class CallExp extends Expression {
         setLocation(loc);
     }
 
-    public Expression getCallee() { return callee; }
-    public List<Expression> getArguments() { return arguments; }
+    public Expression getCallee() {
+        return callee;
+    }
+
+    public List<Expression> getArguments() {
+        return arguments;
+    }
 
     @Override
     public String toString() {
@@ -100,6 +105,15 @@ public class CallExp extends Expression {
     @Override
     public void generateCode(CodeGenContext ctx, GPRegister target) {
         AsmGen asm = ctx.getAsmGen();
+        List<GPRegister> activeTempRegisters = ctx.getActiveTempRegisters();
+        int spillCount = activeTempRegisters.size();
+
+        if (spillCount > 0) {
+            asm.emitInstruction(ImmediateInstruction.ADDI, GPRegister.SP, GPRegister.SP, -4 * spillCount);
+            for (int i = 0; i < spillCount; i++) {
+                asm.emitInstruction(MemoryInstruction.SW, activeTempRegisters.get(i), null, 4 * i, GPRegister.SP);
+            }
+        }
 
         // Evaluate arguments into a0-a7
         for (int i = 0; i < arguments.size() && i < 8; i++) {
@@ -117,6 +131,13 @@ public class CallExp extends Expression {
             asm.emitInstruction(JumpInstruction.JAL, funcLabel);
         } else {
             throw new UnsupportedOperationException("Indirect function calls not supported");
+        }
+
+        if (spillCount > 0) {
+            for (int i = spillCount - 1; i >= 0; i--) {
+                asm.emitInstruction(MemoryInstruction.LW, activeTempRegisters.get(i), null, 4 * i, GPRegister.SP);
+            }
+            asm.emitInstruction(ImmediateInstruction.ADDI, GPRegister.SP, GPRegister.SP, 4 * spillCount);
         }
 
         // Move result from A0 to target

@@ -1,6 +1,8 @@
 package tinycc.implementation;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import tinycc.asmgen.AsmGen;
@@ -21,10 +23,11 @@ public class CodeGenContext {
 
     // Temporary register pool (t0-t6)
     private final GPRegister[] tempRegs = {
-        GPRegister.T0, GPRegister.T1, GPRegister.T2, GPRegister.T3,
-        GPRegister.T4, GPRegister.T5, GPRegister.T6
+            GPRegister.T0, GPRegister.T1, GPRegister.T2, GPRegister.T3,
+            GPRegister.T4, GPRegister.T5, GPRegister.T6
     };
     private int tempRegSP = 0;
+    private final List<GPRegister> activeTempRegisters = new ArrayList<>();
 
     public CodeGenContext(AsmGen asmGen) {
         this.asmGen = asmGen;
@@ -85,17 +88,29 @@ public class CodeGenContext {
         if (tempRegSP >= tempRegs.length) {
             throw new RuntimeException("Out of temporary registers");
         }
-        return tempRegs[tempRegSP++];
+        GPRegister tempReg = tempRegs[tempRegSP++];
+        activeTempRegisters.add(tempReg);
+        return tempReg;
     }
 
     public void freeTemp() {
         if (tempRegSP > 0) {
             tempRegSP--;
+            if (!activeTempRegisters.isEmpty()) {
+                activeTempRegisters.remove(activeTempRegisters.size() - 1);
+            }
         }
     }
 
     public void freeTemps(int count) {
         tempRegSP = Math.max(0, tempRegSP - count);
+        for (int i = 0; i < count && !activeTempRegisters.isEmpty(); i++) {
+            activeTempRegisters.remove(activeTempRegisters.size() - 1);
+        }
+    }
+
+    public List<GPRegister> getActiveTempRegisters() {
+        return List.copyOf(activeTempRegisters);
     }
 
     public void setCurrentFunction(FunctionType ft) {

@@ -78,6 +78,7 @@ public class ReturnStatement extends Statement {
     @Override
     public void generateCode(CodeGenContext ctx) {
         AsmGen asm = ctx.getAsmGen();
+        
         if (expression != null) {
             GPRegister resultReg = ctx.allocTemp();
             expression.generateCode(ctx, resultReg);
