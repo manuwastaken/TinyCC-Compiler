@@ -1,88 +1,54 @@
 package tinycc.implementation.type;
 
-/**
- * The main type class (see project description)
- *
- * You can change this class but the given name of the class must not be
- * modified.
- */
 public abstract class Type {
+    public abstract String toString();
 
-	/**
-	 * Creates a string representation of this type.
-	 *
-	 * @remarks See project documentation.
-	 * @see StringBuilder
-	 */
-	@Override
-	public abstract String toString();
+    public boolean isInteger() {
+        return this instanceof BaseType && ((BaseType) this).getKind() != BaseType.Kind.VOID;
+    }
 
-	@Override
-	public abstract boolean equals(Object obj);
+    public boolean isVoid() {
+        return this instanceof BaseType && ((BaseType) this).getKind() == BaseType.Kind.VOID;
+    }
 
-	@Override
-	public abstract int hashCode();
+    public boolean isScalar() {
+        return isInteger() || this instanceof PointerType;
+    }
 
-	/**
-	 * Returns true if this type is an integer type (char or int).
-	 */
-	public abstract boolean isIntegerType();
-	
-	/**
-	 * Returns true if this type is a pointer type.
-	 */
-	public abstract boolean isPointerType();
+    public boolean isComplete() {
+        if (this instanceof BaseType) {
+            return ((BaseType) this).getKind() != BaseType.Kind.VOID;
+        }
+        return true;
+    }
 
-	/**
-	 * Returns true if this type is complete (not void, not function type).
-	 * Note: void* is complete because it is a pointer type.
-	 */
-	public abstract boolean isComplete();
+    public boolean isPointer() {
+        return this instanceof PointerType;
+    }
 
-	/**
-	 * Returns true if this type is a scalar type (integer or pointer).
-	 */
-	public abstract boolean isScalar();
+    public boolean isFunction() {
+        return this instanceof FunctionType;
+    }
 
-	/**
-	 * Returns true if this type is void (the base type void, not void*).
-	 */
-	public abstract boolean isVoid();
+    public int getSize() {
+        if (this instanceof BaseType) {
+            BaseType.Kind kind = ((BaseType) this).getKind();
+            if (kind == BaseType.Kind.CHAR) return 1;
+            if (kind == BaseType.Kind.INT) return 4;
+        } else if (this instanceof PointerType) {
+            return 4;
+        }
+        return 4;
+    }
 
-	/**
-	 * Returns true if this type is a function type.
-	 */
-	public abstract boolean isFunctionType();
+    @Override
+    public boolean equals(Object obj) {
+        if (!(obj instanceof Type)) return false;
+        return toString().equals(((Type) obj).toString());
+    }
 
-	/**
-	 * Returns the size in bytes for this type.
-	 * char = 1, int = 4, pointer = 4.
-	 * Function types and void have no size.
-	 */
-	public abstract int getSize();
-
-	/**
-	 * For pointer types, returns the type it points to.
-	 * Throws for non-pointer types.
-	 */
-	public Type getPointsTo() {
-		throw new UnsupportedOperationException("Not a pointer type: " + this);
-	}
-
-	/**
-	 * For function types, returns the return type.
-	 * Throws for non-function types.
-	 */
-	public Type getReturnType() {
-		throw new UnsupportedOperationException("Not a function type: " + this);
-	}
-
-	/**
-	 * For function types, returns the parameter types.
-	 * Throws for non-function types.
-	 */
-	public java.util.List<Type> getParameterTypes() {
-		throw new UnsupportedOperationException("Not a function type: " + this);
-	}
-
+    @Override
+    public int hashCode() {
+        return toString().hashCode();
+    }
 }

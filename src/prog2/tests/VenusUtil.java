@@ -103,21 +103,23 @@ public class VenusUtil {
 		}
 		//processBuilder.directory(new File(tmpPath));
 
-		String cwd = System.getProperty("user.dir");
-		System.out.println(cwd);
-
 		Process process = processBuilder.start();
-		String content = "";
+		StringBuilder content = new StringBuilder();
 		try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
-            String line;
-            while ((line = reader.readLine()) != null) {
-				if (CompilerTests.PRINT_ASM_CODE)
-                	System.out.println("OUTPUT: " + line); // Print the output to the console
-				content += line;
-            }
-        }
-		
-		int _exitCode = process.waitFor();
-		return Integer.parseInt(content);
+			String line;
+			while ((line = reader.readLine()) != null) {
+				if (CompilerTests.PRINT_ASM_CODE) {
+					System.out.println("OUTPUT: " + line);
+				}
+				content.append(line);
+			}
+		}
+
+		process.waitFor();
+		String output = content.toString().trim();
+		if (output.isEmpty()) {
+			throw new IOException("Venus produced no output");
+		}
+		return Integer.parseInt(output.replaceAll("[^0-9-]", ""));
 	}
 }

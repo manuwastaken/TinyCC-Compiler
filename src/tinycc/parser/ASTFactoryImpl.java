@@ -11,6 +11,8 @@ import tinycc.implementation.expression.ConditionalExp;
 import tinycc.implementation.expression.Expression;
 import tinycc.implementation.expression.PrimaryExp;
 import tinycc.implementation.expression.UnaryExp;
+import tinycc.implementation.statement.AssertStatement;
+import tinycc.implementation.statement.AssumeStatement;
 import tinycc.implementation.statement.BlockStatement;
 import tinycc.implementation.statement.DeclarationStatement;
 import tinycc.implementation.statement.EmptyStatement;
@@ -74,6 +76,23 @@ public class ASTFactoryImpl implements ASTFactory {
     @Override
     public Statement createWhileStatement(final Locatable loc, final Expression condition, final Statement body) {
         return new WhileStatement(condition, body);
+    }
+
+    @Override
+    public Statement createAnnotatedWhileStatement(
+            Locatable loc, Expression condition, Statement body,
+            Expression invariant, Expression term, Token loopBound) {
+        return new WhileStatement(condition, body, invariant, term, loopBound);
+    }
+
+    @Override
+    public Statement createAssumeStatement(final Locatable loc, final Expression condition) {
+        return new AssumeStatement(condition);
+    }
+
+    @Override
+    public Statement createAssertStatement(final Locatable loc, final Expression condition) {
+        return new AssertStatement(condition);
     }
 
     @Override

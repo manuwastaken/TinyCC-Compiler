@@ -1,10 +1,9 @@
 package tinycc.implementation;
 
 import java.util.List;
-
-import tinycc.implementation.statement.Statement;
 import tinycc.implementation.type.Type;
 import tinycc.parser.Token;
+import tinycc.implementation.statement.Statement;
 
 public class ExternalDeclaration {
     private final Type type;
@@ -12,8 +11,7 @@ public class ExternalDeclaration {
     private final List<Token> parameterNames;
     private final Statement body;
 
-    public ExternalDeclaration(final Type type, final Token name, final List<Token> parameterNames,
-            final Statement body) {
+    public ExternalDeclaration(Type type, Token name, List<Token> parameterNames, Statement body) {
         this.type = type;
         this.name = name;
         this.parameterNames = parameterNames;
@@ -21,18 +19,30 @@ public class ExternalDeclaration {
     }
 
     public Type getType() {
-        return this.type;
+        return type;
     }
 
     public Token getName() {
-        return this.name;
+        return name;
     }
 
     public List<Token> getParameterNames() {
-        return this.parameterNames;
+        return parameterNames;
     }
 
     public Statement getBody() {
-        return this.body;
+        return body;
+    }
+
+    public boolean isFunctionDefinition() {
+        return body != null;
+    }
+
+    public boolean isFunctionDeclaration() {
+        return type instanceof tinycc.implementation.type.FunctionType && body == null;
+    }
+
+    public boolean isGlobalVariable() {
+        return !(type instanceof tinycc.implementation.type.FunctionType);
     }
 }

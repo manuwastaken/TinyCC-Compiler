@@ -1,3 +1,38 @@
+# Build output
 /bin/
-/libs/
+/obj/
+*.class
+*.jar.bak
+
+# Generated assembly and compiler output
+src/prog2/tests/tmp_*.s
+*.s
+!scripts/lib/*.s
+!src/prog2/tests/preload.s
+
+# Native Z3 libraries (platform-specific; install with scripts/)
+libs/*.so
+libs/*.dll
+libs/*.dylib
+libs/*.pdb
+
+# Local / editor / OS junk
 .vscode/
+.idea/
+*.iml
+.metals/
+.bloop/
+.scala-build/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Logs and temp files
+*.log
+*.tmp
+llm.txt
+sources.txt
+z3-*.tar.gz
+z3-*.zip
+z3-z3-*/
